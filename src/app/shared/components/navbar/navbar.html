@@ -1,0 +1,15 @@
+<nav class="navbar">
+  <a routerLink="/" class="logo">Invertiva</a>
+
+  <div class="links">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Ranking</a>
+
+    @if (auth.estaLogueado()) {
+      <a routerLink="/dashboard" routerLinkActive="activo">Mis carteras</a>
+      <span>Hola, {{ auth.usuario()?.nombre }}</span>
+      <button type="button" (click)="auth.logout()">Cerrar sesión</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="activo">Ingresar</a>
+    }
+  </div>
+</nav>

@@ -1,0 +1,19 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: #1e3a5f;
+}
+
+.navbar a, .navbar span { color: #fff; text-decoration: none; }
+.logo { font-weight: bold; font-size: 1.3rem; }
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.activo { text-decoration: underline; }
+button { cursor: pointer; }
