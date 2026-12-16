@@ -1,0 +1,71 @@
+<section class="portafolios">
+  <header class="encabezado">
+    <h2>Mis portafolios</h2>
+    <button type="button" (click)="nuevo()">+ Nuevo portafolio</button>
+  </header>
+
+  @if (error()) {
+    <p class="error-servidor">{{ error() }}</p>
+  }
+
+  @if (mostrarFormulario()) {
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3>{{ editandoId() ? 'Modificar portafolio' : 'Nuevo portafolio' }}</h3>
+
+      <label for="nombre">Nombre</label>
+      <input id="nombre" formControlName="nombre" />
+      @if (form.controls.nombre.touched && form.controls.nombre.errors; as e) {
+        <small class="error">
+          @if (e['required']) { El nombre es obligatorio } @else { Máximo 50 caracteres }
+        </small>
+      }
+
+      <label for="monto">Monto objetivo</label>
+      <input id="monto" type="number" min="0" formControlName="montoObjetivo" />
+      @if (form.controls.montoObjetivo.touched && form.controls.montoObjetivo.errors; as e) {
+        <small class="error">
+          @if (e['required']) { El monto es obligatorio } @else { No puede ser negativo }
+        </small>
+      }
+
+      <div class="acciones">
+        <button type="button" class="secundario" (click)="cancelarFormulario()">Cancelar</button>
+        <button type="submit">Guardar</button>
+      </div>
+    </form>
+  }
+
+  <div class="lista">
+    @for (p of portafolios(); track p._id) {
+      <article class="tarjeta">
+        <div class="tarjeta-encabezado">
+          <div>
+            <h3>{{ p.nombre }}</h3>
+            <small>
+              Objetivo: {{ p.montoObjetivo | currency:'ARS':'symbol-narrow':'1.0-0' }}
+              · Desde {{ p.fechaAlta | date:'dd/MM/yyyy' }}
+            </small>
+          </div>
+          <div class="acciones">
+            <button type="button" class="secundario" (click)="editar(p)">Editar</button>
+            <button type="button" class="peligro" (click)="pedirEliminar(p)">Eliminar</button>
+          </div>
+        </div>
+
+        <!-- acá va la tabla de activos del portafolio -->
+      </article>
+    } @empty {
+      <p>Todavía no tenés portafolios. ¡Creá el primero!</p>
+    }
+  </div>
+</section>
+
+@if (aEliminar(); as p) {
+  <app-modal-confirmacion
+    titulo="Eliminar portafolio"
+    [mensaje]="'¿Eliminar «' + p.nombre + '»? Sus activos quedarán sin portafolio.'"
+    textoConfirmar="Eliminar"
+    (confirmar)="confirmarEliminar()"
+    (cancelar)="aEliminar.set(null)"
+  />
+}
