@@ -1,0 +1,10 @@
+<div class="fondo" (click)="cancelar.emit()">
+  <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>{{ titulo() }}</h2>
+    <p>{{ mensaje() }}</p>
+    <div class="acciones">
+      <button type="button" class="secundario" (click)="cancelar.emit()">Cancelar</button>
+      <button type="button" class="peligro" (click)="confirmar.emit()">{{ textoConfirmar() }}</button>
+    </div>
+  </div>
+</div>
