@@ -5,10 +5,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PortafolioService } from '../../../core/services/portafolio.service';
 import { Portafolio } from '../../../core/models/portafolio.model';
 import { ModalConfirmacion } from '../../../shared/components/modal-confirmacion/modal-confirmacion';
+import { ActivosTabla } from '../activos-tabla/activos-tabla';
 
 @Component({
   selector: 'app-portafolios',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, ModalConfirmacion],
+  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, ModalConfirmacion, ActivosTabla],
   templateUrl: './portafolios.html',
   styleUrl: './portafolios.css',
 })
@@ -19,8 +20,8 @@ export class Portafolios implements OnInit {
   portafolios = this.service.portafolios;
   error = signal<string | null>(null);
   mostrarFormulario = signal(false);
-  editandoId = signal<string | null>(null); 
-  aEliminar = signal<Portafolio | null>(null); 
+  editandoId = signal<string | null>(null);
+  aEliminar = signal<Portafolio | null>(null);
 
   form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(50)]],
@@ -61,12 +62,12 @@ export class Portafolios implements OnInit {
 
     operacion.subscribe({
       next: () => this.mostrarFormulario.set(false),
-      error: (e) => this.mostrarError(e), 
+      error: (e) => this.mostrarError(e),
     });
   }
 
   pedirEliminar(p: Portafolio): void {
-    this.aEliminar.set(p); 
+    this.aEliminar.set(p);
   }
 
   confirmarEliminar(): void {
