@@ -52,7 +52,7 @@
           </div>
         </div>
 
-        <!-- acá va la tabla de activos del portafolio -->
+        <app-activos-tabla [portafolioId]="p._id" />
       </article>
     } @empty {
       <p>Todavía no tenés portafolios. ¡Creá el primero!</p>
