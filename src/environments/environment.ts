@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'http://localhost:3000/api',
+  apiUrl: 'https://invertiva-backend-ae3x4t1y9-invertiva1.vercel.app/api',
 };
