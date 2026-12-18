@@ -1,2 +1,41 @@
-<h1>Ranking de activos más elegidos</h1>
-<p>Próximamente...</p>
+<section class="ranking">
+  <h1>🏆 Ranking de activos más elegidos</h1>
+  <p class="subtitulo">Los activos con mayor valor invertido por nuestros inversores VIP</p>
+
+  @if (cargando()) {
+    <p>Cargando ranking...</p>
+  } @else if (error()) {
+    <p class="error-servidor">{{ error() }}</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Activo</th>
+          <th>Tipo</th>
+          <th>Inversores</th>
+          <th>Total invertido</th>
+          <th>Valor actual</th>
+          <th>Variación</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of ranking(); track item.ticker; let i = $index) {
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td><strong>{{ item.ticker }}</strong><br /><small>{{ item.nombre }}</small></td>
+            <td>{{ item.tipo }}</td>
+            <td>{{ item.cantidadInversores }}</td>
+            <td>{{ item.totalInvertido | currency:'ARS':'symbol-narrow':'1.0-0' }}</td>
+            <td>{{ item.valorActual | currency:'ARS':'symbol-narrow':'1.0-0' }}</td>
+            <td [class.positivo]="item.variacionPorcentaje >= 0" [class.negativo]="item.variacionPorcentaje < 0">
+              {{ item.variacionPorcentaje >= 0 ? '▲' : '▼' }} {{ item.variacionPorcentaje | number:'1.2-2' }} %
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7">Todavía no hay activos en el ranking.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
