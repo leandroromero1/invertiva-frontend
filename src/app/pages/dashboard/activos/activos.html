@@ -1,1 +1,92 @@
-<p>activos works!</p>
+<section class="activos">
+  <header class="encabezado">
+    <h2>Activos sin portafolio</h2>
+    <button type="button" (click)="nuevo()">+ Nuevo activo</button>
+  </header>
+
+  @if (error()) {
+    <p class="error-servidor">{{ error() }}</p>
+  }
+
+  @if (mostrarFormulario()) {
+    <form id="form-activo" class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3>{{ enEdicion() ? 'Modificar ' + enEdicion()!.ticker : 'Nuevo activo' }}</h3>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="ticker">Ticker</label>
+          <input id="ticker" formControlName="ticker" placeholder="GGAL" />
+          @if (form.controls.ticker.touched && form.controls.ticker.errors; as e) {
+            <small class="error">
+              @if (e['required']) { Obligatorio } @else if (e['maxlength']) { Máximo 10 caracteres } @else { Solo letras, números y punto }
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" formControlName="nombre" placeholder="Grupo Financiero Galicia" />
+          @if (form.controls.nombre.touched && form.controls.nombre.errors) {
+            <small class="error">El nombre es obligatorio (máximo 80)</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" formControlName="tipo">
+            <option value="ACCION">Acción</option>
+            <option value="CEDEAR">CEDEAR</option>
+            <option value="BONO">Bono</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="cantidad">Cantidad</label>
+          <input id="cantidad" type="number" min="0" formControlName="cantidad" />
+          @if (form.controls.cantidad.touched && form.controls.cantidad.errors) {
+            <small class="error">Debe ser mayor a 0</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="precioCompra">Precio de compra</label>
+          <input id="precioCompra" type="number" min="0" formControlName="precioCompra" />
+          @if (form.controls.precioCompra.touched && form.controls.precioCompra.errors) {
+            <small class="error">Obligatorio, no negativo</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="precioActual">Precio actual</label>
+          <input id="precioActual" type="number" min="0" formControlName="precioActual" />
+          @if (form.controls.precioActual.touched && form.controls.precioActual.errors) {
+            <small class="error">Obligatorio, no negativo</small>
+          }
+        </div>
+
+        @if (!enEdicion()) {
+          <div class="campo">
+            <label for="portafolio">Portafolio</label>
+            <select id="portafolio" formControlName="portafolio">
+              <option value="">Sin portafolio</option>
+              @for (p of portafolios(); track p._id) {
+                <option [value]="p._id">{{ p.nombre }}</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+
+      <div class="botones">
+        <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+        <button type="submit">Guardar</button>
+      </div>
+    </form>
+  }
+
+  <article class="tarjeta">
+    <app-activos-tabla [portafolioId]="null" />
+  </article>
+</section>
