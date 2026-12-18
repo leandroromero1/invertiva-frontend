@@ -1,1 +1,83 @@
-<p>activos-tabla works!</p>
+@if (error()) {
+  <p class="error-servidor">{{ error() }}</p>
+}
+
+@if (activos().length === 0) {
+  <p class="vacio">No hay activos.</p>
+} @else {
+  <div class="contenedor-tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Activo</th>
+          <th>Tipo</th>
+          <th>Cantidad</th>
+          <th>P. compra</th>
+          <th>P. actual</th>
+          @if (conDetalle()) {
+            <th>Resultado</th>
+            <th>%</th>
+            <th>Días</th>
+          }
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of activos(); track a._id) {
+          <tr [class.vendido]="a.estado === 'VENDIDO'">
+            <td><strong>{{ a.ticker }}</strong><br /><small>{{ a.nombre }}</small></td>
+            <td>{{ a.tipo }}</td>
+            <td>{{ a.cantidad | number:'1.0-2' }}</td>
+            <td>{{ a.precioCompra | currency:'ARS':'symbol-narrow':'1.0-2' }}</td>
+            <td>{{ a.precioActual | currency:'ARS':'symbol-narrow':'1.0-2' }}</td>
+            @if (conDetalle()) {
+              <td [class.positivo]="a.resultado >= 0" [class.negativo]="a.resultado < 0">
+                {{ a.resultado | currency:'ARS':'symbol-narrow':'1.0-0' }}
+              </td>
+              <td [class.positivo]="a.resultadoPorcentaje >= 0" [class.negativo]="a.resultadoPorcentaje < 0">
+                {{ a.resultadoPorcentaje | number:'1.2-2' }} %
+              </td>
+              <td>{{ a.diasTenencia }}</td>
+            }
+            <td><span class="badge" [class.badge-vendido]="a.estado === 'VENDIDO'">{{ a.estado }}</span></td>
+            <td class="acciones">
+              @if (a.estado === 'ACTIVO') {
+                <button type="button" class="secundario" (click)="editar(a)">Editar</button>
+                <select (change)="mover(a, $any($event.target).value)" title="Mover a...">
+                  <option value="" [selected]="!a.portafolio">Sin portafolio</option>
+                  @for (p of portafolios(); track p._id) {
+                    <option [value]="p._id" [selected]="p._id === a.portafolio">{{ p.nombre }}</option>
+                  }
+                </select>
+                <button type="button" (click)="aVender.set(a)">Vender</button>
+              } @else {
+                <button type="button" class="peligro" (click)="aEliminar.set(a)">Eliminar</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (aVender(); as a) {
+  <app-modal-confirmacion
+    titulo="Vender activo"
+    [mensaje]="'¿Confirmás la venta de ' + a.cantidad + ' ' + a.ticker + '? El activo quedará como VENDIDO.'"
+    textoConfirmar="Vender"
+    (confirmar)="confirmarVenta()"
+    (cancelar)="aVender.set(null)"
+  />
+}
+
+@if (aEliminar(); as a) {
+  <app-modal-confirmacion
+    titulo="Eliminar activo"
+    [mensaje]="'¿Eliminar definitivamente ' + a.ticker + '? Esta acción no se puede deshacer.'"
+    textoConfirmar="Eliminar"
+    (confirmar)="confirmarEliminar()"
+    (cancelar)="aEliminar.set(null)"
+  />
+}

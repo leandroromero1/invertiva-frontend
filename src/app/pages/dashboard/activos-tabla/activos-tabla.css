@@ -1,0 +1,30 @@
+.contenedor-tabla { overflow-x: auto; margin-top: 0.75rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+
+th, td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+th { background: #f0f4f8; }
+
+tr.vendido { opacity: 0.6; }
+
+.acciones {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  background: #d4efdf;
+  font-size: 0.75rem;
+}
+.badge-vendido { background: #e0e0e0; }
+
+.vacio { color: #888; font-style: italic; }
