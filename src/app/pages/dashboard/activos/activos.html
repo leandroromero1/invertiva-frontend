@@ -12,57 +12,59 @@
     <form id="form-activo" class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
       <h3>{{ enEdicion() ? 'Modificar ' + enEdicion()!.ticker : 'Nuevo activo' }}</h3>
 
+      @if (enEdicion()) {
+        <p class="aviso">
+          El activo no se puede cambiar. Si te equivocaste, vendelo, eliminalo y cargá uno nuevo.
+        </p>
+      }
+
       <div class="fila">
         <div class="campo">
           <label for="ticker">Ticker</label>
-          <input id="ticker" formControlName="ticker" placeholder="GGAL" />
-          @if (form.controls.ticker.touched && form.controls.ticker.errors; as e) {
-            <small class="error">
-              @if (e['required']) { Obligatorio } @else if (e['maxlength']) { Máximo 10 caracteres } @else { Solo letras, números y punto }
-            </small>
+          <select id="ticker" formControlName="ticker">
+            <option value="" disabled>Seleccioná un activo</option>
+            @for (c of catalogo(); track c.ticker) {
+              <option [value]="c.ticker">{{ c.ticker }}</option>
+            }
+          </select>
+          @if (form.controls.ticker.touched && form.controls.ticker.errors) {
+            <small class="error">Seleccioná un activo del catálogo</small>
           }
         </div>
 
         <div class="campo">
           <label for="nombre">Nombre</label>
-          <input id="nombre" formControlName="nombre" placeholder="Grupo Financiero Galicia" />
-          @if (form.controls.nombre.touched && form.controls.nombre.errors) {
-            <small class="error">El nombre es obligatorio (máximo 80)</small>
-          }
+          <input id="nombre" [value]="itemElegido()?.nombre ?? ''" disabled />
         </div>
 
         <div class="campo">
           <label for="tipo">Tipo</label>
-          <select id="tipo" formControlName="tipo">
-            <option value="ACCION">Acción</option>
-            <option value="CEDEAR">CEDEAR</option>
-            <option value="BONO">Bono</option>
-          </select>
+          <input id="tipo" [value]="itemElegido()?.tipo ?? ''" disabled />
         </div>
       </div>
 
       <div class="fila">
         <div class="campo">
           <label for="cantidad">Cantidad</label>
-          <input id="cantidad" type="number" min="0" formControlName="cantidad" />
+          <input id="cantidad" type="number" min="0.01" formControlName="cantidad" />
           @if (form.controls.cantidad.touched && form.controls.cantidad.errors) {
-            <small class="error">Debe ser mayor a 0</small>
+            <small class="error">Obligatoria, mayor a 0</small>
           }
         </div>
 
         <div class="campo">
           <label for="precioCompra">Precio de compra</label>
-          <input id="precioCompra" type="number" min="0" formControlName="precioCompra" />
+          <input id="precioCompra" type="number" min="0.01" formControlName="precioCompra" />
           @if (form.controls.precioCompra.touched && form.controls.precioCompra.errors) {
-            <small class="error">Obligatorio, no negativo</small>
+            <small class="error">Obligatorio, mayor a $ 0</small>
           }
         </div>
 
         <div class="campo">
           <label for="precioActual">Precio actual</label>
-          <input id="precioActual" type="number" min="0" formControlName="precioActual" />
+          <input id="precioActual" type="number" min="0.01" formControlName="precioActual" />
           @if (form.controls.precioActual.touched && form.controls.precioActual.errors) {
-            <small class="error">Obligatorio, no negativo</small>
+            <small class="error">Obligatorio, mayor a $ 0</small>
           }
         </div>
 
