@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Activo, ActivoForm } from '../models/activo.model';
+import { Activo, ActivoEdicion, ActivoForm, ItemCatalogo } from '../models/activo.model';
 
 @Injectable({ providedIn: 'root' })
 export class ActivoService {
@@ -14,6 +14,17 @@ export class ActivoService {
 
   enEdicion = signal<Activo | null>(null);
 
+  
+  private _catalogo = signal<ItemCatalogo[]>([]);
+  catalogo = this._catalogo.asReadonly();
+
+  cargarCatalogo(): Observable<ItemCatalogo[]> {
+    return this.http
+      .get<ItemCatalogo[]>(`${environment.apiUrl}/catalogo`)
+      .pipe(tap((lista) => this._catalogo.set(lista)));
+  }
+
+
   cargar(): Observable<Activo[]> {
     return this.http.get<Activo[]>(this.url).pipe(tap((lista) => this._activos.set(lista)));
   }
@@ -24,7 +35,7 @@ export class ActivoService {
     );
   }
 
-  actualizar(id: string, datos: ActivoForm): Observable<Activo> {
+    actualizar(id: string, datos: ActivoEdicion): Observable<Activo> {
     return this.http.put<Activo>(`${this.url}/${id}`, datos).pipe(tap((a) => this.reemplazar(a)));
   }
 

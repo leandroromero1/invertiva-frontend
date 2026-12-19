@@ -20,12 +20,21 @@ export interface Activo {
   diasTenencia: number;
 }
 
-export interface ActivoForm {
+
+export interface ItemCatalogo {
   ticker: string;
   nombre: string;
   tipo: TipoActivo;
+}
+
+
+export interface ActivoForm {
+  ticker: string;
   cantidad: number;
   precioCompra: number;
   precioActual: number;
   portafolio?: string | null;
 }
+
+
+export type ActivoEdicion = Pick<ActivoForm, 'cantidad' | 'precioCompra' | 'precioActual'>;

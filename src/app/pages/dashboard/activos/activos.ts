@@ -1,9 +1,9 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivoService } from '../../../core/services/activo.service';
 import { PortafolioService } from '../../../core/services/portafolio.service';
-import { TipoActivo } from '../../../core/models/activo.model';
 import { ActivosTabla } from '../activos-tabla/activos-tabla';
 
 @Component({
@@ -18,38 +18,46 @@ export class Activos {
   private fb = inject(FormBuilder);
 
   portafolios = this.portafolioService.portafolios;
+  catalogo = this.activoService.catalogo;
   enEdicion = this.activoService.enEdicion;
   mostrarFormulario = signal(false);
   error = signal<string | null>(null);
 
+  
   form = this.fb.nonNullable.group({
-    ticker: ['', [Validators.required, Validators.maxLength(10), Validators.pattern(/^[A-Za-z0-9.]+$/)]],
-    nombre: ['', [Validators.required, Validators.maxLength(80)]],
-    tipo: ['ACCION' as TipoActivo, Validators.required],
+    ticker: ['', Validators.required],
     cantidad: [1, [Validators.required, Validators.min(0.01)]],
-    precioCompra: [0, [Validators.required, Validators.min(0)]],
-    precioActual: [0, [Validators.required, Validators.min(0)]],
+    precioCompra: [0, [Validators.required, Validators.min(0.01)]],
+    precioActual: [0, [Validators.required, Validators.min(0.01)]],
     portafolio: [''],
   });
 
+  
+  private tickerElegido = toSignal(this.form.controls.ticker.valueChanges, { initialValue: '' });
+  itemElegido = computed(() => this.catalogo().find((c) => c.ticker === this.tickerElegido()));
+
   constructor() {
+    
+    this.activoService.cargarCatalogo().subscribe({ error: (e) => this.mostrarError(e) });
+
+    
     effect(() => {
       this.portafolioService.eliminaciones();
       this.activoService.cargar().subscribe({ error: (e) => this.mostrarError(e) });
     });
 
+    
     effect(() => {
       const a = this.enEdicion();
       if (a) {
         this.form.reset({
           ticker: a.ticker,
-          nombre: a.nombre,
-          tipo: a.tipo,
           cantidad: a.cantidad,
           precioCompra: a.precioCompra,
           precioActual: a.precioActual,
           portafolio: a.portafolio ?? '',
         });
+        this.form.controls.ticker.disable();
         this.error.set(null);
         this.mostrarFormulario.set(true);
         setTimeout(() =>
@@ -61,10 +69,8 @@ export class Activos {
 
   nuevo(): void {
     this.enEdicion.set(null);
-    this.form.reset({
-      ticker: '', nombre: '', tipo: 'ACCION',
-      cantidad: 1, precioCompra: 0, precioActual: 0, portafolio: '',
-    });
+    this.form.controls.ticker.enable(); 
+    this.form.reset({ ticker: '', cantidad: 1, precioCompra: 0, precioActual: 0, portafolio: '' });
     this.error.set(null);
     this.mostrarFormulario.set(true);
   }
@@ -80,12 +86,14 @@ export class Activos {
       return;
     }
 
-    const { portafolio, ...datos } = this.form.getRawValue();
+    const { ticker, cantidad, precioCompra, precioActual, portafolio } = this.form.getRawValue();
     const editando = this.enEdicion();
 
     const operacion = editando
-      ? this.activoService.actualizar(editando._id, datos) // al editar no se cambia el portafolio
-      : this.activoService.crear({ ...datos, portafolio: portafolio || null });
+      ? 
+        this.activoService.actualizar(editando._id, { cantidad, precioCompra, precioActual })
+      : 
+        this.activoService.crear({ ticker, cantidad, precioCompra, precioActual, portafolio: portafolio || null });
 
     operacion.subscribe({
       next: () => this.cancelar(),

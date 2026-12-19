@@ -40,3 +40,16 @@
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
+
+.aviso {
+  background: #fff8e1;
+  border-left: 4px solid #f5b400;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+input:disabled,
+select:disabled {
+  background: #f0f0f0;
+  color: #555;
+}
